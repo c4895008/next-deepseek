@@ -17,7 +17,7 @@ export const metadata = {
   description: "Full Stack Project",
 };
 
-export default function RootLayout({ children }) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <ClerkProvider>
       <AppContextProvider>
