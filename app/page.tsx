@@ -1,65 +1,88 @@
-import Image from "next/image";
+'use client';
+import React, { useRef } from 'react';
+import { assets } from "@/assets/assets"
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
+import Sidebar from '@/components/Sidebar';
+import PromptBox from '@/components/PromptBox';
+import Message from '@/components/Message';
+import { useAppContext } from '@/context/AppContext';
+interface Message {
+  role: string;
+  content: string;
+  timestamp: number;
+}
 
 export default function Home() {
+  const [expand, setExpand] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const { selectedChat } = useAppContext();
+  const containerRef = useRef(null);
+  useEffect(() => {
+    if (selectedChat) {
+      setMessages(selectedChat.messages);
+    }
+  }, [selectedChat]);
+  useEffect(() => {
+    if (containerRef.current) {
+      containerRef.current.scrollTo({
+        top: containerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  }, [messages]);
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div>
+      <div className='flex h-screen'>
+        <Sidebar expand={expand} setExpand={setExpand} />
+        <div className='flex-1 flex flex-col items-center justify-center px-4 pb-8 bg-[#292a2d] text-white relative'>
+          <div className='md:hidden absolute px-4 top-6 flex items-center justify-between w-full'>
+            <Image alt='logo' onClick={() => setExpand(!expand)} className='rotate-180' src={assets.menu_icon} />
+            <Image alt='logo' className='opacity-70' src={assets.chat_icon} />
+          </div>
+          {
+            messages.length == 0 ? (
+              <>
+                <div className='flex items-center gap-3'>
+                  <Image alt='logo' className='h-16' src={assets.logo_icon} />
+                  <p className='text-2xl font-medium'>Hi,My name is DeepSeek.</p>
+                </div>
+                <p className='text-sm mt-2'>How can I help you today?</p>
+              </>
+            ) : (
+              <div ref={containerRef} className='relative flex flex-col items-center justify-start w-full mt-20 max-h-screen overflow-y-auto'>
+                <p className="fixed top-8 border border-transparent hover:border-gray-500/50 py-1 px-2 rounded-lg font-semibold mb-6">
+                  {selectedChat.name}
+                </p>
+                {
+                  messages.map((message, index) => (
+                    <Message role={message.role} content={message.content} key={message.timestamp} />
+                  ))
+                }
+                {isLoading && (
+                  <div className="flex gap-4 max-w-3xl w-full py-3">
+                    <Image
+                      className="h-9 w-9 p-1 border border-white/15 rounded-full"
+                      src={assets.logo_icon}
+                      alt="Logo"
+                    />
+                    <div className="loader flex justify-center items-center gap-1">
+                      <div className="w-1 h-1 rounded-full bg-white animate-bounce"></div>
+                      <div className="w-1 h-1 rounded-full bg-white animate-bounce"></div>
+                      <div className="w-1 h-1 rounded-full bg-white animate-bounce"></div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )
+          }
+          <PromptBox isLoading={isLoading} setIsLoading={setIsLoading} />
+          <p className="text-xs absolute bottom-1 text-gray-500">
+            AI-generated, for reference only
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }
